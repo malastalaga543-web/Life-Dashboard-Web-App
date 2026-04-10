@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifeOS — All-in-One Life Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- BACKGROUND GRID -->
+  <div class="bg-grid"></div>
+  <div class="bg-orbs">
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+  </div>
+
+  <div class="container">
+
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-badge">✦ Your Personal Command Center</div>
+      <h1 class="logo">Life<span class="accent">OS</span></h1>
+      <p class="tagline">Track habits, tasks, expenses & goals — see your life score in real time.</p>
+    </header>
+
+    <!-- MAIN GRID -->
+    <div class="main-grid">
+
+      <!-- ── COLUMN A: INPUTS ── -->
+      <aside class="input-panel">
+
+        <!-- HABITS -->
+        <section class="card input-card" id="habits-section">
+          <div class="card-header">
+            <span class="card-icon">⚡</span>
+            <h2>Daily Habits</h2>
+          </div>
+          <p class="card-hint">Check off what you completed today</p>
+          <div class="habit-list" id="habit-list">
+            <label class="habit-item"><input type="checkbox" data-habit="Morning workout" /> Morning Workout</label>
+            <label class="habit-item"><input type="checkbox" data-habit="Drink 8 glasses water" /> Drink 8 Glasses Water</label>
+            <label class="habit-item"><input type="checkbox" data-habit="Read for 20 min" /> Read for 20 min</label>
+            <label class="habit-item"><input type="checkbox" data-habit="Meditate" /> Meditate</label>
+            <label class="habit-item"><input type="checkbox" data-habit="No junk food" /> No Junk Food</label>
+            <label class="habit-item"><input type="checkbox" data-habit="Sleep by 11pm" /> Sleep by 11 PM</label>
+          </div>
+          <div class="add-habit-row">
+            <input type="text" id="new-habit-input" placeholder="Add your own habit…" maxlength="40" />
+            <button class="btn-ghost" onclick="addHabit()">+ Add</button>
+          </div>
+        </section>
+
+        <!-- TASKS -->
+        <section class="card input-card" id="tasks-section">
+          <div class="card-header">
+            <span class="card-icon">📋</span>
+            <h2>Today's Tasks</h2>
+          </div>
+          <p class="card-hint">Add tasks and mark them done</p>
+          <div class="task-list" id="task-list"></div>
+          <div class="add-habit-row">
+            <input type="text" id="new-task-input" placeholder="e.g. Finish report…" maxlength="60" />
+            <button class="btn-ghost" onclick="addTask()">+ Add</button>
+          </div>
+        </section>
+
+        <!-- EXPENSES -->
+        <section class="card input-card" id="expenses-section">
+          <div class="card-header">
+            <span class="card-icon">💰</span>
+            <h2>Expenses</h2>
+          </div>
+          <p class="card-hint">Log your spending today</p>
+          <div class="expense-inputs">
+            <input type="text" id="exp-name" placeholder="Item (e.g. Coffee)" maxlength="30" />
+            <input type="number" id="exp-amount" placeholder="Amount ($)" min="0" step="0.01" />
+            <select id="exp-category">
+              <option value="Food">🍔 Food</option>
+              <option value="Transport">🚗 Transport</option>
+              <option value="Health">💊 Health</option>
+              <option value="Entertainment">🎮 Entertainment</option>
+              <option value="Shopping">🛍️ Shopping</option>
+              <option value="Other">📦 Other</option>
+            </select>
+            <button class="btn-ghost full-width" onclick="addExpense()">+ Log Expense</button>
+          </div>
+          <div class="budget-row">
+            <label>Daily Budget: $<input type="number" id="daily-budget" value="50" min="0" step="1" style="width:70px;" oninput="updateAll()" /></label>
+          </div>
+          <div class="expense-list" id="expense-list"></div>
+        </section>
+
+        <!-- GOALS -->
+        <section class="card input-card" id="goals-section">
+          <div class="card-header">
+            <span class="card-icon">🎯</span>
+            <h2>Goals Progress</h2>
+          </div>
+          <p class="card-hint">Slide to update your goal progress</p>
+          <div id="goal-list" class="goal-list"></div>
+          <div class="add-goal-row">
+            <input type="text" id="new-goal-input" placeholder="e.g. Learn Spanish" maxlength="40" />
+            <button class="btn-ghost" onclick="addGoal()">+ Add</button>
+          </div>
+        </section>
+
+        <!-- WELLNESS -->
+        <section class="card input-card" id="wellness-section">
+          <div class="card-header">
+            <span class="card-icon">🌿</span>
+            <h2>Wellness Check</h2>
+          </div>
+          <p class="card-hint">How are you feeling today?</p>
+          <div class="wellness-grid">
+            <div class="w-item">
+              <label>Sleep (hrs)</label>
+              <div class="slider-row">
+                <input type="range" id="sleep" min="0" max="12" value="7" step="0.5" oninput="updateAll(); document.getElementById('sleep-val').textContent=this.value" />
+                <span class="slider-val" id="sleep-val">7</span>
+              </div>
+            </div>
+            <div class="w-item">
+              <label>Energy (1–10)</label>
+              <div class="slider-row">
+                <input type="range" id="energy" min="1" max="10" value="7" oninput="updateAll(); document.getElementById('energy-val').textContent=this.value" />
+                <span class="slider-val" id="energy-val">7</span>
+              </div>
+            </div>
+            <div class="w-item">
+              <label>Mood (1–10)</label>
+              <div class="slider-row">
+                <input type="range" id="mood" min="1" max="10" value="7" oninput="updateAll(); document.getElementById('mood-val').textContent=this.value" />
+                <span class="slider-val" id="mood-val">7</span>
+              </div>
+            </div>
+            <div class="w-item">
+              <label>Stress (1–10)</label>
+              <div class="slider-row">
+                <input type="range" id="stress" min="1" max="10" value="4" oninput="updateAll(); document.getElementById('stress-val').textContent=this.value" />
+                <span class="slider-val" id="stress-val">4</span>
+              </div>
+            </div>
+            <div class="w-item">
+              <label>Water glasses</label>
+              <div class="slider-row">
+                <input type="range" id="water" min="0" max="12" value="6" oninput="updateAll(); document.getElementById('water-val').textContent=this.value" />
+                <span class="slider-val" id="water-val">6</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ACTIONS -->
+        <div class="action-row">
+          <button class="btn-primary" onclick="updateAll()">⚡ Refresh Dashboard</button>
+          <button class="btn-reset" onclick="resetAll()">↺ Reset All</button>
+        </div>
+
+      </aside>
+
+      <!-- ── COLUMN B: DASHBOARD ── -->
+      <main class="dashboard-panel">
+
+        <!-- LIFE SCORE HERO -->
+        <div class="score-hero card">
+          <div class="score-label">Your Life Score Today</div>
+          <div class="score-ring">
+            <svg viewBox="0 0 120 120" class="ring-svg">
+              <circle class="ring-bg" cx="60" cy="60" r="50" />
+              <circle class="ring-fill" id="score-ring-fill" cx="60" cy="60" r="50"
+                stroke-dasharray="314" stroke-dashoffset="314" />
+            </svg>
+            <div class="score-number" id="life-score">0</div>
+          </div>
+          <div class="score-badge" id="score-badge">—</div>
+          <p class="score-insight" id="score-insight">Fill in your data on the left to see your score.</p>
+        </div>
+
+        <!-- STAT CARDS ROW -->
+        <div class="stat-cards">
+          <div class="stat-card" id="stat-habits">
+            <div class="stat-icon">⚡</div>
+            <div class="stat-value" id="habit-pct">0%</div>
+            <div class="stat-label">Habit Score</div>
+            <div class="progress-bar"><div class="progress-fill blue" id="habit-bar" style="width:0%"></div></div>
+          </div>
+          <div class="stat-card" id="stat-tasks">
+            <div class="stat-icon">📋</div>
+            <div class="stat-value" id="task-pct">0%</div>
+            <div class="stat-label">Tasks Done</div>
+            <div class="progress-bar"><div class="progress-fill purple" id="task-bar" style="width:0%"></div></div>
+          </div>
+          <div class="stat-card" id="stat-budget">
+            <div class="stat-icon">💰</div>
+            <div class="stat-value" id="budget-status">$0</div>
+            <div class="stat-label">Spent Today</div>
+            <div class="progress-bar"><div class="progress-fill green" id="budget-bar" style="width:0%"></div></div>
+          </div>
+          <div class="stat-card" id="stat-wellness">
+            <div class="stat-icon">🌿</div>
+            <div class="stat-value" id="wellness-score">0%</div>
+            <div class="stat-label">Wellness</div>
+            <div class="progress-bar"><div class="progress-fill teal" id="wellness-bar" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <!-- DETAILED BREAKDOWN -->
+        <div class="breakdown-grid">
+
+          <!-- Habits breakdown -->
+          <div class="card detail-card">
+            <h3><span class="card-icon">⚡</span> Habits Breakdown</h3>
+            <div id="habit-breakdown">
+              <p class="empty-hint">No habits tracked yet.</p>
+            </div>
+          </div>
+
+          <!-- Expense breakdown -->
+          <div class="card detail-card">
+            <h3><span class="card-icon">💰</span> Spending by Category</h3>
+            <div id="expense-breakdown">
+              <p class="empty-hint">No expenses logged yet.</p>
+            </div>
+            <div class="expense-total-row" id="expense-total-row" style="display:none;">
+              <span>Total Spent:</span>
+              <span id="expense-total-display" class="total-num">$0.00</span>
+            </div>
+          </div>
+
+          <!-- Goals breakdown -->
+          <div class="card detail-card">
+            <h3><span class="card-icon">🎯</span> Goals Overview</h3>
+            <div id="goals-breakdown">
+              <p class="empty-hint">No goals added yet.</p>
+            </div>
+          </div>
+
+          <!-- Wellness breakdown -->
+          <div class="card detail-card">
+            <h3><span class="card-icon">🌿</span> Wellness Snapshot</h3>
+            <div id="wellness-breakdown"></div>
+          </div>
+
+        </div>
+
+        <!-- INSIGHTS -->
+        <div class="card insights-card">
+          <h3>✦ Today's Insights</h3>
+          <ul class="insights-list" id="insights-list">
+            <li class="insight-item neutral">Start filling in your data to unlock personalized insights.</li>
+          </ul>
+        </div>
+
+      </main>
+    </div>
+
+    <footer class="footer">
+      <p>LifeOS &mdash; Built for everyday humans who want to live better ✦</p>
+    </footer>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
